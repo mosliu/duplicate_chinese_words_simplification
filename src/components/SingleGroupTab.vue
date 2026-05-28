@@ -3,7 +3,11 @@ import { computed, onMounted, ref } from 'vue';
 
 import FilterLogPanel from './FilterLogPanel.vue';
 import ResultStats from './ResultStats.vue';
-import { DEFAULT_DELIMITER_HINT } from '../utils/delimiters';
+import {
+  DEFAULT_DELIMITER_HINT,
+  DEFAULT_OUTPUT_DELIMITER,
+  OUTPUT_DELIMITER_OPTIONS,
+} from '../utils/delimiters';
 import {
   filterContainedTerms,
   formatTermsForOutput,
@@ -23,6 +27,7 @@ const EXAMPLE_INPUT = [
 
 const inputText = ref(EXAMPLE_INPUT);
 const errorMessage = ref('');
+const outputDelimiter = ref(DEFAULT_OUTPUT_DELIMITER);
 const result = ref<FilterResult<SingleGroupSummary> | null>(null);
 
 const outputText = computed(() => {
@@ -30,7 +35,7 @@ const outputText = computed(() => {
     return '';
   }
 
-  return formatTermsForOutput(result.value.outputTerms);
+  return formatTermsForOutput(result.value.outputTerms, outputDelimiter.value);
 });
 
 const statItems = computed(() => {
@@ -87,7 +92,7 @@ onMounted(runFilter);
 
         <p class="rule-banner">
           默认按 <code>{{ DEFAULT_DELIMITER_HINT }}</code>
-          拆分输入，结果统一按换行输出。
+          拆分输入；输出分隔符可切换，默认使用 <code>|</code>。
         </p>
 
         <label class="textarea-group">
@@ -123,11 +128,24 @@ onMounted(runFilter);
             <div>
               <h3 class="section-title">输出结果</h3>
               <p class="section-copy">
-                结果统一按换行展示，便于核对和复制到下游流程。
+                可按下拉框切换输出分隔符，便于适配不同下游格式。
               </p>
             </div>
             <span class="pill">{{ result?.outputTerms.length ?? 0 }} 条</span>
           </div>
+
+          <label class="output-control">
+            <span class="field-label">输出分隔符</span>
+            <select v-model="outputDelimiter" class="select-control">
+              <option
+                v-for="option in OUTPUT_DELIMITER_OPTIONS"
+                :key="option.label"
+                :value="option.value"
+              >
+                {{ option.label }}
+              </option>
+            </select>
+          </label>
 
           <textarea
             :value="outputText"

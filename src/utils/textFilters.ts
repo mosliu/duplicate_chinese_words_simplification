@@ -62,8 +62,11 @@ export function splitTerms(text: string): string[] {
 /**
  * 将结果数组重新拼接回文本，便于直接放回页面文本框中复制。
  */
-export function formatTermsForOutput(terms: string[]): string {
-  return terms.join(DEFAULT_OUTPUT_DELIMITER);
+export function formatTermsForOutput(
+  terms: string[],
+  delimiter = DEFAULT_OUTPUT_DELIMITER,
+): string {
+  return terms.join(delimiter);
 }
 
 /**

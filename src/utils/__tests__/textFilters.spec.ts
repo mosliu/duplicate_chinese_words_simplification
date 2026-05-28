@@ -18,8 +18,12 @@ describe('splitTerms', () => {
 });
 
 describe('formatTermsForOutput', () => {
-  it('joins output terms with newline for easier reading', () => {
-    expect(formatTermsForOutput(['苹果', '香蕉'])).toBe('苹果\n香蕉');
+  it('joins output terms with pipe by default', () => {
+    expect(formatTermsForOutput(['苹果', '香蕉'])).toBe('苹果|香蕉');
+  });
+
+  it('supports custom output delimiters', () => {
+    expect(formatTermsForOutput(['苹果', '香蕉'], '\n')).toBe('苹果\n香蕉');
   });
 });
 

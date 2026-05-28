@@ -3,7 +3,11 @@ import { computed, onMounted, ref } from 'vue';
 
 import FilterLogPanel from './FilterLogPanel.vue';
 import ResultStats from './ResultStats.vue';
-import { DEFAULT_DELIMITER_HINT } from '../utils/delimiters';
+import {
+  DEFAULT_DELIMITER_HINT,
+  DEFAULT_OUTPUT_DELIMITER,
+  OUTPUT_DELIMITER_OPTIONS,
+} from '../utils/delimiters';
 import {
   filterTermsContainedBySource,
   formatTermsForOutput,
@@ -24,6 +28,7 @@ const EXAMPLE_TARGET = [
 const sourceText = ref(EXAMPLE_SOURCE);
 const targetText = ref(EXAMPLE_TARGET);
 const errorMessage = ref('');
+const outputDelimiter = ref(DEFAULT_OUTPUT_DELIMITER);
 const result = ref<FilterResult<CrossGroupSummary> | null>(null);
 
 const outputText = computed(() => {
@@ -31,7 +36,7 @@ const outputText = computed(() => {
     return '';
   }
 
-  return formatTermsForOutput(result.value.outputTerms);
+  return formatTermsForOutput(result.value.outputTerms, outputDelimiter.value);
 });
 
 const statItems = computed(() => {
@@ -90,7 +95,7 @@ onMounted(runFilter);
 
       <p class="rule-banner">
         默认按 <code>{{ DEFAULT_DELIMITER_HINT }}</code>
-        拆分两组输入，结果统一按换行输出。
+        拆分两组输入；输出分隔符可切换，默认使用 <code>|</code>。
       </p>
 
       <div class="dual-textarea-grid cross-input-grid">
@@ -138,11 +143,24 @@ onMounted(runFilter);
           <div>
             <h3 class="section-title">输出结果</h3>
             <p class="section-copy">
-              这里仅保留第二组中未命中第一组的词，结果区域已放大，便于长列表核对。
+              这里仅保留第二组中未命中第一组的词，并支持切换输出分隔符。
             </p>
           </div>
           <span class="pill">{{ result?.outputTerms.length ?? 0 }} 条</span>
         </div>
+
+        <label class="output-control">
+          <span class="field-label">输出分隔符</span>
+          <select v-model="outputDelimiter" class="select-control">
+            <option
+              v-for="option in OUTPUT_DELIMITER_OPTIONS"
+              :key="option.label"
+              :value="option.value"
+            >
+              {{ option.label }}
+            </option>
+          </select>
+        </label>
 
         <textarea
           :value="outputText"
