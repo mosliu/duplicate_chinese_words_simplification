@@ -45,7 +45,7 @@ npm run build
 - `npm run build`：先做类型检查，再生成静态产物到 `dist/`。
 - `pnpm build`：与 `npm run build` 等价，也可直接使用。
 
-当前构建配置会生成相对路径资源引用，因此 `dist/index.html` 可以直接双击打开，不依赖额外本地服务。
+当前构建配置会把 JS 和 CSS 内联进 `dist/index.html`，因此 `dist/` 可作为单文件离线页面直接双击打开，不依赖额外本地服务。
 
 ## 使用说明
 
@@ -125,7 +125,7 @@ npm run build
 
 ## 部署说明
 
-执行 `npm run build` 或 `pnpm build` 后，将 `dist/` 目录内容部署到任意静态站点服务即可，例如 Nginx、GitHub Pages 或内网静态资源服务器。若仅用于本地查看，也可以直接打开 `dist/index.html`。
+执行 `npm run build` 或 `pnpm build` 后，将 `dist/index.html` 部署到静态站点服务即可，例如 Nginx、GitHub Pages 或内网静态资源服务器。若仅用于本地查看，也可以直接双击打开 `dist/index.html`。
 
 ## Changelog 约定
 

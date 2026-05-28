@@ -57,3 +57,19 @@
 - 先提交当前代码，再处理本轮构建产物问题。
 - 修复 `pnpm build` 生成的 `dist` 在直接双击 `index.html` 打开时出现空白页的问题。
 - 保持应用为单页应用，并让构建结果适合直接静态打开。
+
+# 2026-05-28 11:12 要求
+原始输入：
+chrome提示    我是说 能不能把js和css都生成到html里面去呢
+
+归一化要求：
+- 将构建产物改成单文件 HTML。
+- 把 JS 和 CSS 直接内联到 `dist/index.html` 中。
+
+# 2026-05-28 11:13 要求
+原始输入：
+Access to script at 'file:///E:/workspace_js/data_simplification/dist/assets/index-DBvTybf_.js' from origin 'null' has been blocked by CORS policy: Cross origin requests are only supported for protocol schemes: chrome-extension, chrome-untrusted, data, edge, http, https, isolated-app.
+
+归一化要求：
+- 修复浏览器在 `file://` 场景下加载外部模块脚本时触发的 CORS 问题。
+- 通过内联脚本和样式，避免 `dist/index.html` 依赖外部 `assets/*.js` 和 `assets/*.css` 文件。
