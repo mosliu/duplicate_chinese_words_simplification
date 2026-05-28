@@ -6,26 +6,20 @@ import {
 } from '../textFilters';
 
 describe('splitTerms', () => {
-  it('splits, trims and removes empty terms', () => {
-    expect(splitTerms(' 苹果 \n\n香蕉\n 西瓜 ', '\n')).toEqual([
+  it('splits by default delimiters, trims and removes empty terms', () => {
+    expect(splitTerms(' 苹果 \n\n香蕉| 西瓜 ，葡萄\r梨 ')).toEqual([
       '苹果',
       '香蕉',
       '西瓜',
+      '葡萄',
+      '梨',
     ]);
-  });
-
-  it('throws when delimiter is empty', () => {
-    expect(() => splitTerms('苹果', '')).toThrow('分隔符不能为空。');
   });
 });
 
 describe('formatTermsForOutput', () => {
-  it('joins output terms with the original delimiter', () => {
-    expect(formatTermsForOutput(['苹果', '香蕉'], '||')).toBe('苹果||香蕉');
-  });
-
-  it('throws when formatting without a delimiter', () => {
-    expect(() => formatTermsForOutput(['苹果'], '')).toThrow('分隔符不能为空。');
+  it('joins output terms with newline for easier reading', () => {
+    expect(formatTermsForOutput(['苹果', '香蕉'])).toBe('苹果\n香蕉');
   });
 });
 

@@ -1,14 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 
-import DelimiterSelector from './DelimiterSelector.vue';
 import FilterLogPanel from './FilterLogPanel.vue';
 import ResultStats from './ResultStats.vue';
-import {
-  getDelimiterLabel,
-  resolveDelimiter,
-  type DelimiterPreset,
-} from '../utils/delimiters';
+import { DEFAULT_DELIMITER_HINT } from '../utils/delimiters';
 import {
   filterContainedTerms,
   formatTermsForOutput,
@@ -26,27 +21,16 @@ const EXAMPLE_INPUT = [
   '苹果',
 ].join('\n');
 
-const delimiterPreset = ref<DelimiterPreset>('newline');
-const customDelimiter = ref('\\n');
 const inputText = ref(EXAMPLE_INPUT);
 const errorMessage = ref('');
 const result = ref<FilterResult<SingleGroupSummary> | null>(null);
-
-const delimiterLabel = computed(() =>
-  getDelimiterLabel(delimiterPreset.value, customDelimiter.value),
-);
 
 const outputText = computed(() => {
   if (!result.value) {
     return '';
   }
 
-  const delimiter = resolveDelimiter(
-    delimiterPreset.value,
-    customDelimiter.value,
-  );
-
-  return formatTermsForOutput(result.value.outputTerms, delimiter);
+  return formatTermsForOutput(result.value.outputTerms);
 });
 
 const statItems = computed(() => {
@@ -64,11 +48,7 @@ const statItems = computed(() => {
 
 function runFilter(): void {
   try {
-    const delimiter = resolveDelimiter(
-      delimiterPreset.value,
-      customDelimiter.value,
-    );
-    const terms = splitTerms(inputText.value, delimiter);
+    const terms = splitTerms(inputText.value);
 
     result.value = filterContainedTerms(terms);
     errorMessage.value = '';
@@ -80,8 +60,6 @@ function runFilter(): void {
 }
 
 function loadExample(): void {
-  delimiterPreset.value = 'newline';
-  customDelimiter.value = '\\n';
   inputText.value = EXAMPLE_INPUT;
   runFilter();
 }
@@ -107,14 +85,10 @@ onMounted(runFilter);
           </div>
         </div>
 
-        <DelimiterSelector
-          label="分隔规则"
-          hint="拆分和拼接都使用同一个分隔符，便于结果直接复制回原流程。"
-          :preset="delimiterPreset"
-          :custom-value="customDelimiter"
-          @update:preset="delimiterPreset = $event"
-          @update:custom-value="customDelimiter = $event"
-        />
+        <p class="rule-banner">
+          默认按 <code>{{ DEFAULT_DELIMITER_HINT }}</code>
+          拆分输入，结果统一按换行输出。
+        </p>
 
         <label class="textarea-group">
           <span class="field-label">待处理词组</span>
@@ -149,7 +123,7 @@ onMounted(runFilter);
             <div>
               <h3 class="section-title">输出结果</h3>
               <p class="section-copy">
-                当前输出分隔符：{{ delimiterLabel }}。可直接复制到下游流程继续使用。
+                结果统一按换行展示，便于核对和复制到下游流程。
               </p>
             </div>
             <span class="pill">{{ result?.outputTerms.length ?? 0 }} 条</span>

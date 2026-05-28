@@ -1,14 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 
-import DelimiterSelector from './DelimiterSelector.vue';
 import FilterLogPanel from './FilterLogPanel.vue';
 import ResultStats from './ResultStats.vue';
-import {
-  getDelimiterLabel,
-  resolveDelimiter,
-  type DelimiterPreset,
-} from '../utils/delimiters';
+import { DEFAULT_DELIMITER_HINT } from '../utils/delimiters';
 import {
   filterTermsContainedBySource,
   formatTermsForOutput,
@@ -26,28 +21,17 @@ const EXAMPLE_TARGET = [
   '蓝牙耳机',
 ].join('\n');
 
-const delimiterPreset = ref<DelimiterPreset>('newline');
-const customDelimiter = ref('\\n');
 const sourceText = ref(EXAMPLE_SOURCE);
 const targetText = ref(EXAMPLE_TARGET);
 const errorMessage = ref('');
 const result = ref<FilterResult<CrossGroupSummary> | null>(null);
-
-const delimiterLabel = computed(() =>
-  getDelimiterLabel(delimiterPreset.value, customDelimiter.value),
-);
 
 const outputText = computed(() => {
   if (!result.value) {
     return '';
   }
 
-  const delimiter = resolveDelimiter(
-    delimiterPreset.value,
-    customDelimiter.value,
-  );
-
-  return formatTermsForOutput(result.value.outputTerms, delimiter);
+  return formatTermsForOutput(result.value.outputTerms);
 });
 
 const statItems = computed(() => {
@@ -65,12 +49,8 @@ const statItems = computed(() => {
 
 function runFilter(): void {
   try {
-    const delimiter = resolveDelimiter(
-      delimiterPreset.value,
-      customDelimiter.value,
-    );
-    const sourceTerms = splitTerms(sourceText.value, delimiter);
-    const targetTerms = splitTerms(targetText.value, delimiter);
+    const sourceTerms = splitTerms(sourceText.value);
+    const targetTerms = splitTerms(targetText.value);
 
     result.value = filterTermsContainedBySource(sourceTerms, targetTerms);
     errorMessage.value = '';
@@ -82,8 +62,6 @@ function runFilter(): void {
 }
 
 function loadExample(): void {
-  delimiterPreset.value = 'newline';
-  customDelimiter.value = '\\n';
   sourceText.value = EXAMPLE_SOURCE;
   targetText.value = EXAMPLE_TARGET;
   runFilter();
@@ -100,86 +78,80 @@ onMounted(runFilter);
 
 <template>
   <section class="tab-panel">
-    <div class="workspace-grid">
-      <section class="card editor-card">
-        <div class="section-head">
-          <div>
-            <h2 class="section-title">按第一组排除第二组</h2>
-            <p class="section-copy">
-              使用第一组词条作为参考，从第二组中移除所有包含这些词的元素。
-            </p>
-          </div>
+    <section class="card editor-card">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">按第一组排除第二组</h2>
+          <p class="section-copy">
+            使用第一组词条作为参考，从第二组中移除所有包含这些词的元素。
+          </p>
         </div>
+      </div>
 
-        <DelimiterSelector
-          label="分隔规则"
-          hint="两组输入默认共用同一个分隔符，适合批量复制和复用已有词表。"
-          :preset="delimiterPreset"
-          :custom-value="customDelimiter"
-          @update:preset="delimiterPreset = $event"
-          @update:custom-value="customDelimiter = $event"
-        />
+      <p class="rule-banner">
+        默认按 <code>{{ DEFAULT_DELIMITER_HINT }}</code>
+        拆分两组输入，结果统一按换行输出。
+      </p>
 
-        <div class="dual-textarea-grid">
-          <label class="textarea-group">
-            <span class="field-label">第一组：参考词</span>
-            <textarea
-              v-model="sourceText"
-              class="workspace-textarea workspace-textarea--compact"
-              placeholder="这些词将作为排除依据。"
-              spellcheck="false"
-            />
-          </label>
-
-          <label class="textarea-group">
-            <span class="field-label">第二组：待清洗词</span>
-            <textarea
-              v-model="targetText"
-              class="workspace-textarea workspace-textarea--compact"
-              placeholder="这些词会按照第一组规则进行清洗。"
-              spellcheck="false"
-            />
-          </label>
-        </div>
-
-        <p v-if="errorMessage" class="error-message">{{ errorMessage }}</p>
-
-        <div class="action-row">
-          <button class="primary-button" type="button" @click="runFilter">
-            执行跨组去除
-          </button>
-          <button class="secondary-button" type="button" @click="loadExample">
-            载入示例
-          </button>
-          <button class="ghost-button" type="button" @click="clearAll">
-            清空输入
-          </button>
-        </div>
-      </section>
-
-      <div class="result-column">
-        <ResultStats title="结果统计" :items="statItems" />
-
-        <section class="card output-card">
-          <div class="section-head">
-            <div>
-              <h3 class="section-title">输出结果</h3>
-              <p class="section-copy">
-                当前输出分隔符：{{ delimiterLabel }}。这里仅保留第二组中未命中第一组的词。
-              </p>
-            </div>
-            <span class="pill">{{ result?.outputTerms.length ?? 0 }} 条</span>
-          </div>
-
+      <div class="dual-textarea-grid cross-input-grid">
+        <label class="textarea-group">
+          <span class="field-label">第一组：参考词</span>
           <textarea
-            :value="outputText"
-            class="workspace-textarea result-textarea"
-            readonly
-            placeholder="执行后，这里会显示保留下来的第二组词条。"
+            v-model="sourceText"
+            class="workspace-textarea workspace-textarea--cross"
+            placeholder="这些词将作为排除依据。"
             spellcheck="false"
           />
-        </section>
+        </label>
+
+        <label class="textarea-group">
+          <span class="field-label">第二组：待清洗词</span>
+          <textarea
+            v-model="targetText"
+            class="workspace-textarea workspace-textarea--cross"
+            placeholder="这些词会按照第一组规则进行清洗。"
+            spellcheck="false"
+          />
+        </label>
       </div>
+
+      <p v-if="errorMessage" class="error-message">{{ errorMessage }}</p>
+
+      <div class="action-row">
+        <button class="primary-button" type="button" @click="runFilter">
+          执行跨组去除
+        </button>
+        <button class="secondary-button" type="button" @click="loadExample">
+          载入示例
+        </button>
+        <button class="ghost-button" type="button" @click="clearAll">
+          清空输入
+        </button>
+      </div>
+    </section>
+
+    <div class="cross-result-grid">
+      <ResultStats title="结果统计" :items="statItems" />
+
+      <section class="card output-card output-card--wide">
+        <div class="section-head">
+          <div>
+            <h3 class="section-title">输出结果</h3>
+            <p class="section-copy">
+              这里仅保留第二组中未命中第一组的词，结果区域已放大，便于长列表核对。
+            </p>
+          </div>
+          <span class="pill">{{ result?.outputTerms.length ?? 0 }} 条</span>
+        </div>
+
+        <textarea
+          :value="outputText"
+          class="workspace-textarea result-textarea result-textarea--wide"
+          readonly
+          placeholder="执行后，这里会显示保留下来的第二组词条。"
+          spellcheck="false"
+        />
+      </section>
     </div>
 
     <FilterLogPanel

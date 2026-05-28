@@ -33,15 +33,17 @@ withDefaults(
         v-for="(log, index) in logs"
         :key="`${log.removedTerm}-${index}`"
         class="log-item"
+        :title="log.description"
       >
-        <div class="log-header">
-          <span class="reason-badge" :class="log.reason">
-            {{ log.reason === 'duplicate' ? '重复' : '包含' }}
-          </span>
-          <strong>{{ log.removedTerm }}</strong>
-        </div>
-        <p class="log-description">{{ log.description }}</p>
-        <small class="log-match">命中词：{{ log.matchedTerm }}</small>
+        <span class="reason-badge" :class="log.reason">
+          {{ log.reason === 'duplicate' ? '重复' : '包含' }}
+        </span>
+        <strong class="log-term">{{ log.removedTerm }}</strong>
+        <span class="log-arrow">→</span>
+        <span class="log-match">命中词：{{ log.matchedTerm }}</span>
+        <span class="log-description log-description--inline">
+          {{ log.description }}
+        </span>
       </li>
     </ul>
   </section>

@@ -1,3 +1,8 @@
+import {
+  DEFAULT_INPUT_DELIMITER_PATTERN,
+  DEFAULT_OUTPUT_DELIMITER,
+} from './delimiters';
+
 export type RemovalReason = 'contained' | 'duplicate';
 
 export interface FilterLogEntry {
@@ -44,16 +49,12 @@ interface UniqueTermCollection {
 }
 
 /**
- * 按指定分隔符拆分输入文本，并统一做 trim 与空值过滤。
+ * 按固定分隔符拆分输入文本，并统一做 trim 与空值过滤。
  * 这样业务层只需要处理“有效词条数组”。
  */
-export function splitTerms(text: string, delimiter: string): string[] {
-  if (delimiter === '') {
-    throw new Error('分隔符不能为空。');
-  }
-
+export function splitTerms(text: string): string[] {
   return text
-    .split(delimiter)
+    .split(DEFAULT_INPUT_DELIMITER_PATTERN)
     .map((term) => term.trim())
     .filter((term) => term.length > 0);
 }
@@ -61,12 +62,8 @@ export function splitTerms(text: string, delimiter: string): string[] {
 /**
  * 将结果数组重新拼接回文本，便于直接放回页面文本框中复制。
  */
-export function formatTermsForOutput(terms: string[], delimiter: string): string {
-  if (delimiter === '') {
-    throw new Error('分隔符不能为空。');
-  }
-
-  return terms.join(delimiter);
+export function formatTermsForOutput(terms: string[]): string {
+  return terms.join(DEFAULT_OUTPUT_DELIMITER);
 }
 
 /**
