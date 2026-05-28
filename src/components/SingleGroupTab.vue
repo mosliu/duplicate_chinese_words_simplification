@@ -8,6 +8,7 @@ import {
   DEFAULT_OUTPUT_DELIMITER,
   OUTPUT_DELIMITER_OPTIONS,
 } from '../utils/delimiters';
+import { normalizeInputText } from '../utils/chineseConversion';
 import {
   filterContainedTerms,
   formatTermsForOutput,
@@ -28,6 +29,7 @@ const EXAMPLE_INPUT = [
 const inputText = ref(EXAMPLE_INPUT);
 const errorMessage = ref('');
 const outputDelimiter = ref(DEFAULT_OUTPUT_DELIMITER);
+const shouldConvertTraditional = ref(false);
 const result = ref<FilterResult<SingleGroupSummary> | null>(null);
 
 const outputText = computed(() => {
@@ -53,7 +55,11 @@ const statItems = computed(() => {
 
 function runFilter(): void {
   try {
-    const terms = splitTerms(inputText.value);
+    const normalizedInputText = normalizeInputText(
+      inputText.value,
+      shouldConvertTraditional.value,
+    );
+    const terms = splitTerms(normalizedInputText);
 
     result.value = filterContainedTerms(terms);
     errorMessage.value = '';
@@ -117,6 +123,14 @@ onMounted(runFilter);
           <button class="ghost-button" type="button" @click="clearAll">
             清空输入
           </button>
+          <label class="checkbox-toggle">
+            <input
+              v-model="shouldConvertTraditional"
+              class="checkbox-input"
+              type="checkbox"
+            />
+            <span>是否繁转简</span>
+          </label>
         </div>
       </section>
 

@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue';
 
 import FilterLogPanel from './FilterLogPanel.vue';
 import ResultStats from './ResultStats.vue';
+import { normalizeInputText } from '../utils/chineseConversion';
 import {
   DEFAULT_DELIMITER_HINT,
   DEFAULT_OUTPUT_DELIMITER,
@@ -29,6 +30,7 @@ const sourceText = ref(EXAMPLE_SOURCE);
 const targetText = ref(EXAMPLE_TARGET);
 const errorMessage = ref('');
 const outputDelimiter = ref(DEFAULT_OUTPUT_DELIMITER);
+const shouldConvertTraditional = ref(false);
 const result = ref<FilterResult<CrossGroupSummary> | null>(null);
 
 const outputText = computed(() => {
@@ -54,8 +56,16 @@ const statItems = computed(() => {
 
 function runFilter(): void {
   try {
-    const sourceTerms = splitTerms(sourceText.value);
-    const targetTerms = splitTerms(targetText.value);
+    const normalizedSourceText = normalizeInputText(
+      sourceText.value,
+      shouldConvertTraditional.value,
+    );
+    const normalizedTargetText = normalizeInputText(
+      targetText.value,
+      shouldConvertTraditional.value,
+    );
+    const sourceTerms = splitTerms(normalizedSourceText);
+    const targetTerms = splitTerms(normalizedTargetText);
 
     result.value = filterTermsContainedBySource(sourceTerms, targetTerms);
     errorMessage.value = '';
@@ -132,6 +142,14 @@ onMounted(runFilter);
         <button class="ghost-button" type="button" @click="clearAll">
           清空输入
         </button>
+        <label class="checkbox-toggle">
+          <input
+            v-model="shouldConvertTraditional"
+            class="checkbox-input"
+            type="checkbox"
+          />
+          <span>是否繁转简</span>
+        </label>
       </div>
     </section>
 
